@@ -101,3 +101,13 @@ Thumbs.db
 *.swo
 *.bak
 *.tmp
+
+# .NET build outputs and locally supplied proprietary assemblies.
+**/bin/
+**/obj/
+*.dll
+*.pdb
+*.nupkg
+/vendor-dlls/
+/TestResults/
+**/test-output/

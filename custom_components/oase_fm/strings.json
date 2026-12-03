@@ -1,0 +1,57 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "OASE FM-Master setup",
+        "description": "Choose Python local access, Python AP onboarding, or a separately deployed DLL backend.",
+        "data": {
+          "setup_mode": "Connection method"
+        }
+      },
+      "existing": {
+        "title": "Existing LAN gateway (Python)",
+        "data": {
+          "host": "Device host",
+          "password": "Device password"
+        }
+      },
+      "dll_backend": {
+        "title": "DLL backend \u2014 existing LAN device only",
+        "description": "Connect an existing LAN device through the separately deployed DLL backend. Wi-Fi onboarding/provisioning is not supported in this mode. Provide the backend base URL and API token, plus the device host and password. HTTPS is required except for private/loopback IP literals. State is read from the device before setup completes.",
+        "data": {
+          "backend_url": "Backend base URL",
+          "backend_token": "Backend API token",
+          "host": "Device host",
+          "password": "Device password"
+        }
+      },
+      "ap_access": {
+        "title": "Gateway AP access (Python)",
+        "data": {
+          "host": "Gateway AP host",
+          "password": "Device password"
+        }
+      },
+      "home_wifi": {
+        "title": "Provision home Wi-Fi (Python)",
+        "data": {
+          "wifi_ssid": "Home Wi-Fi SSID",
+          "wifi_password": "Home Wi-Fi password"
+        }
+      },
+      "home_host": {
+        "title": "Home LAN device address",
+        "description": "{hint}",
+        "data": {
+          "home_host": "Device host on home LAN"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect or read valid device state. Check backend readiness, credentials, and network access."
+    },
+    "abort": {
+      "already_configured": "This device is already configured."
+    }
+  }
+}

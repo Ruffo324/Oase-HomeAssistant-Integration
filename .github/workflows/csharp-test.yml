@@ -1,0 +1,39 @@
+name: CSharp DLL backend test stand
+on:
+  push:
+    branches: ["test/csharp-dll-backend"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build backend
+        run: dotnet build backend --configuration Release
+      - name: Exercise actual HTTP service (no proprietary libraries needed)
+        env:
+          DOTNET: dotnet
+        run: python -m unittest discover -s backend/tests -v
+      - name: Validate App layout
+        run: |
+          python -m pip install pytest PyYAML
+          python -m pytest tests/test_dll_packaging.py -q
+  home-assistant-adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install reproducible HA test runtime
+        run: python -m pip install homeassistant==2024.3.3 pytest PyYAML
+      - name: Test integration and onboarding regressions
+        run: python -m pytest tests oase_fm_onboard -q

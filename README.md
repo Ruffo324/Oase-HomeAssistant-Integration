@@ -2,6 +2,13 @@
 
 Local Home Assistant custom integration for the four FM-Master outlets.
 
+## Experimental C# / original-DLL test branch
+
+This branch adds an opt-in DLL-backed C# service without replacing the existing
+Python transport. See [test stand setup and verification boundaries](docs/CSHARP_TEST_STAND.md).
+Original OASE libraries must be supplied privately; none are included in Git.
+This test stand targets already provisioned LAN devices, not C# Wi-Fi onboarding.
+
 ## Status
 
 Protocol, authentication, state reads, and four-outlet switching are verified

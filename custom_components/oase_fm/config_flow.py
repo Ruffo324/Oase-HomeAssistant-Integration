@@ -8,12 +8,14 @@ from typing import Any
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResult
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .const import CONF_HOST, CONF_PASSWORD, DOMAIN
+from .const import (CONF_HOST, CONF_PASSWORD, DOMAIN, CONF_SETUP_MODE,
+                    CONF_BACKEND_URL, CONF_BACKEND_TOKEN, MODE_DLL_BACKEND)
+from .dll_client import DllBackendClient
 from .onboarding import async_apply_router_initial_config, async_discover_gateway_host
 from .transport import open_authenticated_session
 
-CONF_SETUP_MODE = "setup_mode"
 CONF_WIFI_SSID = "wifi_ssid"
 CONF_WIFI_PASSWORD = "wifi_password"
 CONF_HOME_HOST = "home_host"
@@ -28,6 +30,8 @@ class OaseFmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input: dict[str, str] | None = None) -> FlowResult:
         if user_input is not None:
+            if user_input[CONF_SETUP_MODE] == MODE_DLL_BACKEND:
+                return await self.async_step_dll_backend()
             if user_input[CONF_SETUP_MODE] == MODE_AP_ONBOARD:
                 return await self.async_step_ap_access()
             return await self.async_step_existing()
@@ -36,10 +40,44 @@ class OaseFmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_SETUP_MODE, default=MODE_EXISTING): vol.In(
-                        {MODE_EXISTING: "Existing LAN gateway", MODE_AP_ONBOARD: "Gateway AP onboarding"}
+                        {MODE_EXISTING: "Existing LAN gateway (Python)",
+                         MODE_AP_ONBOARD: "Gateway AP onboarding (Python)",
+                         MODE_DLL_BACKEND: "DLL backend — existing LAN device only (no Wi-Fi provisioning)"}
                     )
                 }
             ),
+        )
+
+    async def async_step_dll_backend(self, user_input: dict[str, str] | None = None) -> FlowResult:
+        """Probe actual DLL state; a health endpoint alone cannot prove device access."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                client = DllBackendClient(
+                    async_get_clientsession(self.hass), user_input[CONF_BACKEND_URL],
+                    user_input[CONF_BACKEND_TOKEN], user_input[CONF_HOST], user_input[CONF_PASSWORD],
+                )
+                await client.read_sockets()  # Validates both sockets and dimmer, not /health.
+            except (ConnectionError, OSError, TimeoutError, ValueError):
+                errors["base"] = "cannot_connect"
+            else:
+                await self.async_set_unique_id(user_input[CONF_HOST])
+                self._abort_if_unique_id_configured()
+                return self.async_create_entry(
+                    title="OASE FM-Master (DLL backend)",
+                    data={key: user_input[key] for key in (
+                        CONF_BACKEND_URL, CONF_BACKEND_TOKEN, CONF_HOST, CONF_PASSWORD
+                    )} | {CONF_SETUP_MODE: MODE_DLL_BACKEND},
+                )
+        return self.async_show_form(
+            step_id="dll_backend",
+            data_schema=vol.Schema({
+                vol.Required(CONF_BACKEND_URL): str,
+                vol.Required(CONF_BACKEND_TOKEN): str,
+                vol.Required(CONF_HOST): str,
+                vol.Required(CONF_PASSWORD): str,
+            }),
+            errors=errors,
         )
 
     async def async_step_existing(self, user_input: dict[str, str] | None = None) -> FlowResult:

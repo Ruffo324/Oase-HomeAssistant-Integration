@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock, patch
 
 from aiohttp.test_utils import make_mocked_request
 
-from addons.oase_fm_onboard import run
+from oase_fm_onboard import run
 
 
 def test_provision_passes_credentials_once_to_core_flow() -> None:

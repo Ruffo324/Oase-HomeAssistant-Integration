@@ -3,7 +3,7 @@
   "name": "OASE FM-Master Local",
   "codeowners": ["@groot"],
   "config_flow": true,
-  "documentation": "https://github.com/groot/Oase-HomeAssistant-Integration",
+  "documentation": "https://github.com/Ruffo324/Oase-HomeAssistant-Integration/blob/test/csharp-dll-backend/docs/CSHARP_TEST_STAND.md",
   "iot_class": "local_push",
   "requirements": [],
   "version": "0.1.0"

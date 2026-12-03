@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-ASSET = Path("addons/oase_fm_onboard/run.py")
+ASSET = Path(__file__).with_name("run.py")
 
 
 def test_onboarding_ui_explains_each_credential_field() -> None:

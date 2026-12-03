@@ -1,0 +1,20 @@
+name: OASE Original DLL Backend
+version: "0.1.0"
+slug: oase_dll_backend
+description: Local OASE FM-Master control using privately supplied original libraries
+arch:
+  - amd64
+  - aarch64
+startup: services
+boot: auto
+init: false
+host_network: true
+map:
+  - type: share
+    read_only: true
+options:
+  api_token: ""
+schema:
+  api_token: password
+ports_description:
+  8099/tcp: Authenticated backend HTTP API (host network)

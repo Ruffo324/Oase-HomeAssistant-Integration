@@ -3,6 +3,10 @@
 DOMAIN = "oase_fm"
 CONF_HOST = "host"
 CONF_PASSWORD = "password"
+CONF_SETUP_MODE = "setup_mode"
+CONF_BACKEND_URL = "backend_url"
+CONF_BACKEND_TOKEN = "backend_token"
+MODE_DLL_BACKEND = "dll_backend"
 PLATFORMS = ["switch", "light"]
 DATA_CLIENT = "client"
 DATA_COORDINATOR = "coordinator"
